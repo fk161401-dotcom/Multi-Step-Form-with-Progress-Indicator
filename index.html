@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Multi-Step Form</title>
+    <style>
+        :root {
+            --primary-color: #0087ff;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #cccccc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header Info */
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .percentage {
+            font-weight: bold;
+            color: var(--success-color);
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            background-color: #e0e0e0;
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .progress-bar {
+            background-color: var(--success-color);
+            height: 100%;
+            width: 25%;
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        /* Step Indicators (Visual Steps) */
+        .steps-indicators {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .steps-indicators::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 3px;
+            background-color: #e0e0e0;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .indicator-line-progress {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 3px;
+            background-color: var(--success-color);
+            width: 0%;
+            z-index: 1;
+            transition: width 0.4s ease;
+        }
+
+        .step-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            z-index: 2;
+            transition: all 0.3s ease;
+            color: #999;
+        }
+
+        .step-dot.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 135, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .step-dot.completed {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        /* Form Steps Transitions */
+        .form-step {
+            display: none;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+        }
+
+        .form-step.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Input Fields Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Validation Colors */
+        .form-group.error input, .form-group.error textarea {
+            border-color: var(--danger-color);
+            background-color: #fff6f6;
+        }
+
+        .form-group.success input {
+            border-color: var(--success-color);
+            background-color: #f7fff9;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        /* Buttons Layout */
+        .buttons-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background-color: #eaeded;
+            color: #555;
+        }
+
+        .btn-prev:hover {
+            background-color: #d5dbdb;
+        }
+
+        .btn-next {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-next:hover {
+            background-color: #006cd9;
+        }
+
+        /* Summary Step Styling */
+        .summary-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .summary-box p {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        /* Autosave Footer */
+        .autosave-status {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="form-header">
+            <div class="step-title" id="stepTitle">Step 1 of 4: Account Info</div>
+            <div class="percentage" id="percentageText">25%</div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="steps-indicators">
+            <div class="indicator-line-progress" id="lineProgress"></div>
+            <div class="step-dot active" data-step="1">1</div>
+            <div class="step-dot" data-step="2">2</div>
+            <div class="step-dot" data-step="3">3</div>
+            <div class="step-dot" data-step="4">4</div>
+        </div>
+
+        <form id="multiStepForm" novalidate>
+            
+            <div class="form-step active" data-step="1">
+                <h2 style="margin-bottom: 20px;">Let's setup your account</h2>
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                    <div class="error-message">Username is required (min 3 characters).</div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                    <div class="error-message">Password must be at least 6 characters long.</div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="2">
+                <h2 style="margin-bottom: 20px;">Tell us how to reach you</h2>
+                <div class="form-group">
+                    <label for="fullname">Full Name *</label>
+                    <input type="text" id="fullname" placeholder="Full Name" required>
+                    <div class="error-message">Full name is required.</div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" placeholder="johndoe@email.com" required>
+                    <div class="error-message">Please enter a valid email address.</div>
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" rows="3" placeholder="Your Address"></textarea>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="3">
+                <h2 style="margin-bottom: 20px;">Education & Profile</h2>
+                <div class="form-group">
+                    <label for="education">Highest Qualification *</label>
+                    <input type="text" id="education" placeholder="e.g. Bachelors in CS" required>
+                    <div class="error-message">Please enter your qualification.</div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="4">
+                <h2 style="margin-bottom: 20px;">Review Summary</h2>
+                <p style="margin-bottom: 15px; color: #666;">Please check your details before submitting.</p>
+                
+                <div class="summary-box">
+                    <strong>Account Info:</strong>
+                    <p id="summaryUsername">Username: </p>
+                </div>
+                <div class="summary-box">
+                    <strong>Contact Details:</strong>
+                    <p id="summaryName">Name: </p>
+                    <p id="summaryEmail">Email: </p>
+                    <p id="summaryAddress">Address: </p>
+                </div>
+                <div class="summary-box">
+                    <strong>Education:</strong>
+                    <p id="summaryEdu">Education: </p>
+                </div>
+            </div>
+
+            <div class="buttons-container">
+                <button type="button" class="btn btn-prev" id="prevBtn" style="display: none;">Previous</button>
+                <button type="button" class="btn btn-next" id="nextBtn">Next</button>
+            </div>
+        </form>
+
+        <div class="autosave-status" id="autosaveStatus">Progress autosaved just now</div>
+    </div>
+
+    <script>
+        const formSteps = document.querySelectorAll('.form-step');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const progressBar = document.getElementById('progressBar');
+        const stepDots = document.querySelectorAll('.step-dot');
+        const stepTitle = document.getElementById('stepTitle');
+        const percentageText = document.getElementById('percentageText');
+        const lineProgress = document.getElementById('lineProgress');
+        const autosaveStatus = document.getElementById('autosaveStatus');
+
+        let currentStep = 1;
+        const totalSteps = formSteps.length;
+
+        // Step Titles Names Array
+        const stepNames = ["Account Info", "Contact Details", "Education", "Review"];
+
+        // Initialize Form
+        updateFormProgress();
+        loadSavedData();
+
+        // Next Button Click Event
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                // If validation passes, move to next step
+                if (validateStep(currentStep)) {
+                    currentStep++;
+                    updateFormProgress();
+                    saveDataToLocal(); // Save on step change
+                }
+            } else {
+                // Final Submit Action
+                alert('🎉 Form Submitted Successfully!');
+                localStorage.clear(); // Clear storage on success
+                location.reload();
+            }
+        });
+
+        // Previous Button Click Event
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateFormProgress();
+            }
+        });
+
+        // Function to update Form Display, Progressbar and Indicators
+        function updateFormProgress() {
+            // Show/Hide Steps with CSS Transition trigger
+            formSteps.forEach(step => {
+                step.classList.remove('active');
+                if(parseInt(step.dataset.step) === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+
+            // Handle Buttons Visibility & Text
+            if (currentStep === 1) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'block';
+            }
+
+            if (currentStep === totalSteps) {
+                nextBtn.innerText = 'Submit';
+                nextBtn.style.backgroundColor = 'var(--success-color)';
+                generateSummary(); // Compile Summary Data
+            } else {
+                nextBtn.innerText = 'Next';
+                nextBtn.style.backgroundColor = 'var(--primary-color)';
+            }
+
+            // Update Progress Bar & Percentage
+            const progressPercent = (currentStep / totalSteps) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            percentageText.innerText = `${progressPercent}%`;
+            stepTitle.innerText = `Step ${currentStep} of ${totalSteps}: ${stepNames[currentStep - 1]}`;
+
+            // Update Steps Dots UI
+            stepDots.forEach((dot, index) => {
+                const dotStep = index + 1;
+                dot.classList.remove('active', 'completed');
+                
+                if (dotStep < currentStep) {
+                    dot.classList.add('completed');
+                    dot.innerHTML = '✓'; // Tick mark for finished steps
+                } else if (dotStep === currentStep) {
+                    dot.classList.add('active');
+                    dot.innerHTML = dotStep;
+                } else {
+                    dot.innerHTML = dotStep;
+                }
+            });
+
+            // Horizontal Line Animation update
+            const lineW = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            lineProgress.style.width = `${lineW}%`;
+        }
+
+        // Live Real-Time Auto-Save Functionality (Input Events Listener)
+        const allInputs = document.querySelectorAll('#multiStepForm input, #multiStepForm textarea');
+        allInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                saveDataToLocal();
+                // Remove error styling instantly while typing if field gets value
+                if(input.value.trim() !== "") {
+                    input.parentElement.classList.remove('error');
+                }
+            });
+        });
+
+        function saveDataToLocal() {
+            const formData = {
+                username: document.getElementById('username').value,
+                fullname: document.getElementById('fullname').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value,
+                education: document.getElementById('education').value,
+                savedStep: currentStep
+            };
+            localStorage.setItem('multiStepFormData', JSON.stringify(formData));
+            
+            // Show Status Animation
+            autosaveStatus.innerText = "Saving progress...";
+            setTimeout(() => {
+                autosaveStatus.innerText = "Progress autosaved just now";
+            }, 800);
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('multiStepFormData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('username').value = data.username || '';
+                document.getElementById('fullname').value = data.fullname || '';
+                document.getElementById('email').value = data.email || '';
+                document.getElementById('address').value = data.address || '';
+                document.getElementById('education').value = data.education || '';
+                
+                if(data.savedStep) {
+                    currentStep = data.savedStep;
+                    updateFormProgress();
+                }
+            }
+        }
+
+        // JavaScript Step Validation Logic
+        function validateStep(step) {
+            let isValid = true;
+            const currentStepEl = document.querySelector(`.form-step[data-step="${step}"]`);
+            const requiredFields = currentStepEl.querySelectorAll('[required]');
+
+            requiredFields.forEach(field => {
+                field.parentElement.classList.remove('error', 'success');
+
+                // Basic empty field check
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.parentElement.classList.add('error');
+                } 
+                // Specific Email Validation
+                else if (field.type === 'email') {
+                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailPattern.test(field.value.trim())) {
+                        isValid = false;
+                        field.parentElement.classList.add('error');
+                    } else {
+                        field.parentElement.classList.add('success');
+                    }
+                } 
+                // Password Validation length check
+                else if (field.type === 'password' && field.value.length < 6) {
+                    isValid = false;
+                    field.parentElement.classList.add('error');
+                }
+                else {
+                    field.parentElement.classList.add('success');
+                }
+            });
+
+            return isValid;
+        }
+
+        // Summary Dynamic Generator for Final Step
+        function generateSummary() {
+            document.getElementById('summaryUsername').innerText = `Username: ${document.getElementById('username').value}`;
+            document.getElementById('summaryName').innerText = `Name: ${document.getElementById('fullname').value}`;
+            document.getElementById('summaryEmail').innerText = `Email: ${document.getElementById('email').value}`;
+            document.getElementById('summaryAddress').innerText = `Address: ${document.getElementById('address').value || 'N/A'}`;
+            document.getElementById('summaryEdu').innerText = `Education: ${document.getElementById('education').value}`;
+        }
+    </script>
+</body>
+</html>
